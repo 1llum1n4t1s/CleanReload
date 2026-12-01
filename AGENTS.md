@@ -13,14 +13,14 @@ Clean Reload — ワンクリックで Service Worker 登録と HTTP キャッ�
 ## ビルドコマンド
 
 ```bash
-bun install                # 依存関係インストール（sharp + puppeteer/Chromium DL、初回は重い）
+bun install                # 依存関係インストール（sharp + puppeteer。postinstall が Chrome for Testing を DL するため初回は重い）
 bun --bun run generate-icons     # icons/icon.svg → icons/icon-{16,48,128}.png（sharp のみ使用）
 bun --bun run generate-screenshots # webstore/store-assets.json → webstore/images/<locale>/screenshot-NN.png + tile-*.png（vitrina。Windows は release で 9 言語、それ以外は smoke（en のみ・代替板）。失敗時 exit 1）
 bun --bun run build              # 上記2つを順次実行
 ```
 
 - テスト・Lint・フォーマッタの package scripts は**未定義**。`bun --bun run test` などは存在しない。Firefox 配布前には下記の `bun --bun run web-ext lint` を実行する。
-- CI と同じ依存解決には Bun 1.4.4 と `bun run deps` を使う。アイコン生成だけなら `PUPPETEER_SKIP_DOWNLOAD=1` で Chromium のダウンロードを省略できる。
+- CI と同じ依存解決には Bun 1.4.4 と `bun run deps` を使う。`PUPPETEER_SKIP_DOWNLOAD=1` で Chrome for Testing のダウンロードを省略できる。省略しても `generate-screenshots` は撮れる（vitrina がキャッシュに Chrome for Testing が無いときインストール済みの Chrome へ自動で切り替える。`PUPPETEER_EXECUTABLE_PATH` を指定すればそれが優先）。
 - 拡張機能本体の開発には `sharp` しか不要。`generate-screenshots` はストア画像用途で、普段のコード編集では実行しなくてよい。
 - `generate-screenshots` は Windows の release プロファイルで実拡張を読み込み、9 言語×5 枚とタイル 2 種を作る（約 1 分。出力が止まって見えても重複起動せず完了を待つ）。作業物の既定は `%TEMP%\vitrina-CleanReload`（キットの `--work-dir` 既定値）。
 - Clean Reload は popup・content script・storage 権限が無く、操作が右クリックメニュー（ブラウザ描画）なので実 UI を撮れない。`webstore/fixtures/context-menu.html` の中立的なメニュー再現に、`_locales` の文言とアイコンを `webstore/store-assets.steps.mjs` が差し込んで撮る。vitrina の `chrome.storage` 書き込みは、同 steps ファイルが storage 権限の無い拡張向けに省く（キットは改変しない）。
