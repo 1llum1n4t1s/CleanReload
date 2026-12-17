@@ -19,10 +19,6 @@
 
 ## 掲載情報の更新
 
-`--dry-run` は資格情報・ネットワークなしで入力を検証する。このスクリプトはスクリーンショットを更新しないため、AMO Developer Hub から手動アップロードする（`webstore/images/<ロケール>/screenshot-NN.png`）。
+AMO の掲載情報の更新は公開依頼時のみ、Edictora の `amo` で行う（手順は vava Skill の Firefox AMO 節）。対象と正本は `%APPDATA%\Edictora\config.json` の `amoAddons` にある `clean-reload` の設定で、公開前に `edictora_amo_diff`（`edictora amo diff --item 'clean-reload'`）で差分を確認する。`push` は下書きがなく即公開されうる。
 
-リポジトリルートで実行する。AMO 更新は公開依頼時のみ実行し、事前に同じコマンドへ `--dry-run` を付けて入力を確認する。
-
-```powershell
-bun "$HOME/.agents/skills/vava/scripts/update-amo-listing.mjs" --slug 'clean-reload' --listing 'ja=webstore/store-listing.firefox.ja.txt' --listing 'en-US=webstore/store-listing.firefox.en.txt' --privacy 'ja=docs/privacy-policy.md' --privacy 'en-US=docs/privacy-policy.en.md' --name 'ja=Clean Reload' --name 'en-US=Clean Reload' --homepage 'https://github.com/1llum1n4t1s/CleanReload' --support-url 'https://github.com/1llum1n4t1s/CleanReload/issues' --category 'other'
-```
+掲載文の正本は `webstore/store-listing.firefox.{ja,en}.txt`。`■` 見出しと末尾の `=== END ===` は抽出範囲の目印なので形を変えない。スクリーンショットはこの設定の対象外で、AMO Developer Hub から手動でアップロードする。

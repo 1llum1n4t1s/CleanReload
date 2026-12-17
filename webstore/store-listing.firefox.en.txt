@@ -16,7 +16,6 @@ A one-click extension that removes Service Worker registrations and starts clear
 Handy for web development and debugging, where you need to bypass stale cached files and see the latest state.
 
 ■ Features
-
 - One-click deep clean reload
   Click the toolbar icon to wait for Service Worker registration removal, start clearing the HTTP cache, and reload the page while bypassing the cache.
   It removes even the Service Worker registration that a normal hard reload (Ctrl+Shift+R) leaves behind.
@@ -36,14 +35,12 @@ Handy for web development and debugging, where you need to bypass stale cached f
   - Everyone: quickly refresh a page that looks broken
 
 ■ How to use
-
 1. Install the add-on
 2. On the page you want to reload, click the toolbar icon (single tab)
 3. To reload every tab at once, right-click the icon and choose "全タブをクリーンリロード" (clean-reload all tabs)
 4. To release background tabs from memory, right-click the icon and choose the background-tab sleep command
 
 ■ Behavior on Firefox (important)
-
 Firefox's browsingData API differs from Chrome's, so this extension behaves as follows on Firefox:
 
 - Service Worker registration: removed per the target tab's hostname (origin-scoped precise removal is not supported by Firefox). If this removal fails, the extension attempts to unregister Service Workers across Firefox.
@@ -60,3 +57,4 @@ MIT License
 
 ■ Requirements
 Firefox 142 or later.
+=== END ===
