@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SIZES, escapeHtml, fontFamilyCss, hexToHue, isAllowedFont, resolveText, toLangTag } from "./config.mjs";
+import { escapeHtml,fontFamilyCss, hexToHue, isAllowedFont, resolveText, toLangTag } from "./config.mjs";
 import { collectTextElements } from "./cdp.mjs";
 import { toRgb24 } from "./png.mjs";
 
@@ -70,7 +70,7 @@ function documentHtml({ body, locale, cfg, size, bodyClass = "" }) {
   const t = templates();
   const hue = hexToHue(cfg.palette.primary);
   const css = `:root{--h:${hue};--primary:${cfg.palette.primary};--secondary:${cfg.palette.secondary};--font:${fontFamilyCss(locale)};--w:${size.width}px;--h-px:${size.height}px}`;
-  return `<!doctype html><html lang="${toLangTag(locale)}"><head><meta charset="utf-8"><style>${css}\n${t.tokens}</style></head><body class="${bodyClass}"><div class="orb p"></div><div class="orb s"></div><div class="noise"></div>${body}<script>${t.fit}</script></body></html>`;
+  return `<!doctype html><html lang="${toLangTag(locale)}"><head><meta charset="utf-8"><style>${css}\n${t.tokens}</style></head><body class="${bodyClass}">${body}<script>${t.fit}</script></body></html>`;
 }
 
 /**
@@ -119,7 +119,7 @@ export function slideBody({ slide, locale, cfg, messages, capture, smoke, notes 
   }
   if (slide.layout === "steps") {
     const cards = slide.steps
-      .map((step, i) => `<div class="card glass" data-contain="card"><div class="num">${i + 1}</div><h3>${rich(text(step.title))}</h3><p>${rich(text(step.body))}</p></div>`)
+      .map((step, i) => `<div class="card panel" data-contain="card"><div class="num">${String(i + 1).padStart(2, "0")}</div><h3>${rich(text(step.title))}</h3><p>${rich(text(step.body))}</p></div>`)
       .join("");
     return renderTemplate(t.layouts.steps, { title: rich(text(slide.title)), cards });
   }
@@ -171,5 +171,3 @@ export async function renderPage(page, { body, locale, cfg, size, notes = [], fo
   }
   return { png, report: { ok: problems.length === 0, problems, notes, sizes: fit.sizes, level: fit.level } };
 }
-
-export { SIZES };
