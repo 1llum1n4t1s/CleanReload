@@ -10,10 +10,10 @@
 
 ## overrides と patch
 
-devDependency の `web-ext` 配下の脆弱性は `package.json` の `overrides` で解消している。拡張機能の配布物には含まれない開発時専用の依存である。
+devDependency の `web-ext` 配下の脆弱性のうち、上流の版指定の範囲内で直るものは `bun.lock` の更新で解消し、範囲外のものだけを `package.json` の `overrides` で解消する。拡張機能の配布物には含まれない開発時専用の依存である。範囲内の版が古いまま残る場合は `bun audit fix` で上げる。
 
-minimatch は 11.0.4 以降、multimatch は named import 対応の 8 系へ override する。ESLint 設定の ESM 経路は @eslint/eslintrc@3.3.7 と @eslint/config-array@0.21.2 の最小 import patch で互換性を保つ。web-ext@10.8.0 の FileFilter は Windows で windowsPathsNoEscape を明示し、開発用ファイルやアーカイブの除外を維持する。
+overrides は minimatch（11.0.8 以降）・parse5（8.1.1 以降）・css-what（8.1.0 以降）の3つ。minimatch 11 は default export が無いため、ESLint 設定の ESM 経路は @eslint/eslintrc@3.3.7 と @eslint/config-array@0.21.2 の最小 import patch で互換性を保つ。parse5 と css-what は addons-linter の cheerio が使うので、更新時は `web-ext lint` で確認する。
 
-CVE-2026-93753（GHSA-gcqx-w48m-w2h4）の deepmerge 4.3.1 は公式修正版が未公開のため、patches/deepmerge@4.3.1.patch で戻り値への書込みを own データ属性にし、__proto__ 経由の prototype 汚染を防ぐ。bun run test:dependencies で web-ext → addons-linter の実解決先の攻撃入力と通常 API を検証する。Bun 標準の patchedDependencies で適用し、公式修正版の採用時に patch の要否を再確認する。バージョンベースの bun audit 警告は残るため、警告を除外したり成功扱いにしない。
+patches/deepmerge@4.3.1.patch は、戻り値への書込みを own データ属性にして __proto__ 経由の prototype 汚染を防ぐ。元の指摘 CVE-2026-93753（GHSA-gcqx-w48m-w2h4）は 2026-11-16 に撤回され、bun audit の警告も出ない。bun run test:dependencies で web-ext → addons-linter の実解決先の攻撃入力と通常 API を検証する。Bun 標準の patchedDependencies で適用し、deepmerge を更新するときは patch の要否を再確認する。
 
 patch 対象のパッケージを更新するときは、上流の import と patch の要否を確認する。

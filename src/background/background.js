@@ -70,19 +70,28 @@ function getReloadUrl(tab) {
   }
 }
 
+// file: と opaque origin はキャッシュ削除の対象にしない（bypassCache リロードはする）。
+// file: はブラウザによって origin が 'file://' になるため protocol でも除外する。
+function hasClearableOrigin(parsed) {
+  return parsed.protocol !== 'file:' && Boolean(parsed.origin) && parsed.origin !== 'null';
+}
+
+// 完了は待たない。失敗は警告だけにして他のタブの処理を続ける。
+function reloadBypassingCache(tabId) {
+  api.tabs.reload(tabId, { bypassCache: true }).catch(error => {
+    console.warn('Clean Reload: リロードスキップ:', error.message);
+  });
+}
+
 async function cleanReloadTab(tab) {
   const parsed = getReloadUrl(tab);
   if (!parsed) return;
 
-  // file: はブラウザによって origin が 'file://' になるため protocol でも除外する。
-  // opaque origin と同様にキャッシュ削除はスキップし、バイパスリロードだけを行う。
-  if (parsed.protocol !== 'file:' && parsed.origin && parsed.origin !== 'null') {
+  if (hasClearableOrigin(parsed)) {
     await clearCacheData([parsed.origin], [parsed.hostname]);
   }
 
-  api.tabs.reload(tab.id, { bypassCache: true }).catch(error => {
-    console.warn('Clean Reload: リロードスキップ:', error.message);
-  });
+  reloadBypassingCache(tab.id);
 }
 
 async function showBadge(text) {
@@ -171,8 +180,7 @@ api.contextMenus.onClicked.addListener(async (info) => {
   for (const tab of allTabs) {
     const parsed = getReloadUrl(tab);
     if (!parsed) continue;
-    // file: と opaque origin はキャッシュ削除対象から外すが、bypassCache リロードはする
-    if (parsed.protocol !== 'file:' && parsed.origin && parsed.origin !== 'null') {
+    if (hasClearableOrigin(parsed)) {
       origins.add(parsed.origin);
       hostnames.add(parsed.hostname);
     }
@@ -185,9 +193,5 @@ api.contextMenus.onClicked.addListener(async (info) => {
     await clearCacheData([...origins], [...hostnames]);
   }
 
-  for (const tabId of reloadTargets) {
-    api.tabs.reload(tabId, { bypassCache: true }).catch(error => {
-      console.warn('Clean Reload: リロードスキップ:', error.message);
-    });
-  }
+  reloadTargets.forEach(reloadBypassingCache);
 });
